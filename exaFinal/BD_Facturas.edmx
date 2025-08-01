@@ -1,0 +1,704 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="FacturaDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Clientes">
+          <Key>
+            <PropertyRef Name="ClienteId" />
+          </Key>
+          <Property Name="ClienteId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Nombre" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Direccion" Type="nvarchar" MaxLength="255" />
+          <Property Name="Telefono" Type="nvarchar" MaxLength="15" />
+          <Property Name="Estado" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="FacturaCabecera">
+          <Key>
+            <PropertyRef Name="FacturaId" />
+          </Key>
+          <Property Name="FacturaId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="NumeroFactura" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="ClienteId" Type="int" />
+          <Property Name="Fecha" Type="date" />
+          <Property Name="Total" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="IGV" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Neto" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Estado" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="FacturaDetalle">
+          <Key>
+            <PropertyRef Name="DetalleId" />
+          </Key>
+          <Property Name="DetalleId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FacturaId" Type="int" />
+          <Property Name="ProductoId" Type="int" />
+          <Property Name="Cantidad" Type="int" Nullable="false" />
+          <Property Name="Subtotal" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Estado" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Productos">
+          <Key>
+            <PropertyRef Name="ProductoId" />
+          </Key>
+          <Property Name="ProductoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Nombre" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Precio" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Stock" Type="int" Nullable="false" />
+          <Property Name="Estado" Type="bit" Nullable="false" />
+        </EntityType>
+        <Association Name="FK__FacturaCa__Clien__2D27B809">
+          <End Role="Clientes" Type="Self.Clientes" Multiplicity="0..1" />
+          <End Role="FacturaCabecera" Type="Self.FacturaCabecera" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Clientes">
+              <PropertyRef Name="ClienteId" />
+            </Principal>
+            <Dependent Role="FacturaCabecera">
+              <PropertyRef Name="ClienteId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__FacturaDe__Factu__30F848ED">
+          <End Role="FacturaCabecera" Type="Self.FacturaCabecera" Multiplicity="0..1" />
+          <End Role="FacturaDetalle" Type="Self.FacturaDetalle" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="FacturaCabecera">
+              <PropertyRef Name="FacturaId" />
+            </Principal>
+            <Dependent Role="FacturaDetalle">
+              <PropertyRef Name="FacturaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__FacturaDe__Produ__31EC6D26">
+          <End Role="Productos" Type="Self.Productos" Multiplicity="0..1" />
+          <End Role="FacturaDetalle" Type="Self.FacturaDetalle" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Productos">
+              <PropertyRef Name="ProductoId" />
+            </Principal>
+            <Dependent Role="FacturaDetalle">
+              <PropertyRef Name="ProductoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Function Name="sp_BuscarClientePorId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ClienteId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_BuscarFacturaCabeceraPorId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FacturaId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_BuscarFacturaDetallePorId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="DetalleId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_BuscarProductoPorId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ProductoId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_EditarCliente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ClienteId" Type="int" Mode="In" />
+          <Parameter Name="Nombre" Type="nvarchar" Mode="In" />
+          <Parameter Name="Direccion" Type="nvarchar" Mode="In" />
+          <Parameter Name="Telefono" Type="nvarchar" Mode="In" />
+        </Function>
+        <Function Name="sp_EditarFacturaCabecera" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FacturaId" Type="int" Mode="In" />
+          <Parameter Name="NumeroFactura" Type="nvarchar" Mode="In" />
+          <Parameter Name="ClienteId" Type="int" Mode="In" />
+          <Parameter Name="Total" Type="decimal" Mode="In" />
+          <Parameter Name="IGV" Type="decimal" Mode="In" />
+          <Parameter Name="Neto" Type="decimal" Mode="In" />
+          <Parameter Name="Fecha" Type="date" Mode="In" />
+        </Function>
+        <Function Name="sp_EditarFacturaDetalle" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="DetalleId" Type="int" Mode="In" />
+          <Parameter Name="Cantidad" Type="int" Mode="In" />
+          <Parameter Name="Subtotal" Type="decimal" Mode="In" />
+        </Function>
+        <Function Name="sp_EditarProducto" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ProductoId" Type="int" Mode="In" />
+          <Parameter Name="Nombre" Type="nvarchar" Mode="In" />
+          <Parameter Name="Precio" Type="decimal" Mode="In" />
+          <Parameter Name="Stock" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_EliminarCliente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ClienteId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_EliminarFactura" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FacturaId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_EliminarFacturaDetalle" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="DetalleId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_EliminarProducto" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ProductoId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_HabilitarCliente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ClienteId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_HabilitarFactura" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FacturaId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_HabilitarProducto" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ProductoId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_ListarClientesActivos" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="sp_ListarFacturaDetalle" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FacturaId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="sp_ListarFacturasActivas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="sp_ListarProductosActivos" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="sp_ListarTodasFacturas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="sp_ListarTodosClientes" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="sp_ListarTodosProductos" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="sp_RegistrarCliente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="Nombre" Type="nvarchar" Mode="In" />
+          <Parameter Name="Direccion" Type="nvarchar" Mode="In" />
+          <Parameter Name="Telefono" Type="nvarchar" Mode="In" />
+        </Function>
+        <Function Name="sp_RegistrarFacturaCabecera" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="NumeroFactura" Type="nvarchar" Mode="In" />
+          <Parameter Name="ClienteId" Type="int" Mode="In" />
+          <Parameter Name="Total" Type="decimal" Mode="In" />
+          <Parameter Name="IGV" Type="decimal" Mode="In" />
+          <Parameter Name="Neto" Type="decimal" Mode="In" />
+          <Parameter Name="Fecha" Type="date" Mode="In" />
+        </Function>
+        <Function Name="sp_RegistrarFacturaDetalle" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FacturaId" Type="int" Mode="In" />
+          <Parameter Name="ProductoId" Type="int" Mode="In" />
+          <Parameter Name="Cantidad" Type="int" Mode="In" />
+          <Parameter Name="Subtotal" Type="decimal" Mode="In" />
+        </Function>
+        <Function Name="sp_RegistrarProducto" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="Nombre" Type="nvarchar" Mode="In" />
+          <Parameter Name="Precio" Type="decimal" Mode="In" />
+          <Parameter Name="Stock" Type="int" Mode="In" />
+        </Function>
+        <EntityContainer Name="FacturaDBModelStoreContainer">
+          <EntitySet Name="Clientes" EntityType="Self.Clientes" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="FacturaCabecera" EntityType="Self.FacturaCabecera" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="FacturaDetalle" EntityType="Self.FacturaDetalle" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Productos" EntityType="Self.Productos" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__FacturaCa__Clien__2D27B809" Association="Self.FK__FacturaCa__Clien__2D27B809">
+            <End Role="Clientes" EntitySet="Clientes" />
+            <End Role="FacturaCabecera" EntitySet="FacturaCabecera" />
+          </AssociationSet>
+          <AssociationSet Name="FK__FacturaDe__Factu__30F848ED" Association="Self.FK__FacturaDe__Factu__30F848ED">
+            <End Role="FacturaCabecera" EntitySet="FacturaCabecera" />
+            <End Role="FacturaDetalle" EntitySet="FacturaDetalle" />
+          </AssociationSet>
+          <AssociationSet Name="FK__FacturaDe__Produ__31EC6D26" Association="Self.FK__FacturaDe__Produ__31EC6D26">
+            <End Role="Productos" EntitySet="Productos" />
+            <End Role="FacturaDetalle" EntitySet="FacturaDetalle" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="FacturaDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Clientes">
+          <Key>
+            <PropertyRef Name="ClienteId" />
+          </Key>
+          <Property Name="ClienteId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Nombre" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Direccion" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Telefono" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="Estado" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="FacturaCabecera" Relationship="Self.FK__FacturaCa__Clien__2D27B809" FromRole="Clientes" ToRole="FacturaCabecera" />
+        </EntityType>
+        <EntityType Name="FacturaCabecera">
+          <Key>
+            <PropertyRef Name="FacturaId" />
+          </Key>
+          <Property Name="FacturaId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="NumeroFactura" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ClienteId" Type="Int32" />
+          <Property Name="Fecha" Type="DateTime" Precision="0" />
+          <Property Name="Total" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="IGV" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Neto" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Estado" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="Clientes" Relationship="Self.FK__FacturaCa__Clien__2D27B809" FromRole="FacturaCabecera" ToRole="Clientes" />
+          <NavigationProperty Name="FacturaDetalle" Relationship="Self.FK__FacturaDe__Factu__30F848ED" FromRole="FacturaCabecera" ToRole="FacturaDetalle" />
+        </EntityType>
+        <EntityType Name="FacturaDetalle">
+          <Key>
+            <PropertyRef Name="DetalleId" />
+          </Key>
+          <Property Name="DetalleId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FacturaId" Type="Int32" />
+          <Property Name="ProductoId" Type="Int32" />
+          <Property Name="Cantidad" Type="Int32" Nullable="false" />
+          <Property Name="Subtotal" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Estado" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="FacturaCabecera" Relationship="Self.FK__FacturaDe__Factu__30F848ED" FromRole="FacturaDetalle" ToRole="FacturaCabecera" />
+          <NavigationProperty Name="Productos" Relationship="Self.FK__FacturaDe__Produ__31EC6D26" FromRole="FacturaDetalle" ToRole="Productos" />
+        </EntityType>
+        <EntityType Name="Productos">
+          <Key>
+            <PropertyRef Name="ProductoId" />
+          </Key>
+          <Property Name="ProductoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Nombre" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Precio" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="Stock" Type="Int32" Nullable="false" />
+          <Property Name="Estado" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="FacturaDetalle" Relationship="Self.FK__FacturaDe__Produ__31EC6D26" FromRole="Productos" ToRole="FacturaDetalle" />
+        </EntityType>
+        <Association Name="FK__FacturaCa__Clien__2D27B809">
+          <End Role="Clientes" Type="Self.Clientes" Multiplicity="0..1" />
+          <End Role="FacturaCabecera" Type="Self.FacturaCabecera" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Clientes">
+              <PropertyRef Name="ClienteId" />
+            </Principal>
+            <Dependent Role="FacturaCabecera">
+              <PropertyRef Name="ClienteId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__FacturaDe__Factu__30F848ED">
+          <End Role="FacturaCabecera" Type="Self.FacturaCabecera" Multiplicity="0..1" />
+          <End Role="FacturaDetalle" Type="Self.FacturaDetalle" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="FacturaCabecera">
+              <PropertyRef Name="FacturaId" />
+            </Principal>
+            <Dependent Role="FacturaDetalle">
+              <PropertyRef Name="FacturaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__FacturaDe__Produ__31EC6D26">
+          <End Role="Productos" Type="Self.Productos" Multiplicity="0..1" />
+          <End Role="FacturaDetalle" Type="Self.FacturaDetalle" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Productos">
+              <PropertyRef Name="ProductoId" />
+            </Principal>
+            <Dependent Role="FacturaDetalle">
+              <PropertyRef Name="ProductoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="FacturaDBEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Clientes" EntityType="Self.Clientes" />
+          <EntitySet Name="FacturaCabecera" EntityType="Self.FacturaCabecera" />
+          <EntitySet Name="FacturaDetalle" EntityType="Self.FacturaDetalle" />
+          <EntitySet Name="Productos" EntityType="Self.Productos" />
+          <AssociationSet Name="FK__FacturaCa__Clien__2D27B809" Association="Self.FK__FacturaCa__Clien__2D27B809">
+            <End Role="Clientes" EntitySet="Clientes" />
+            <End Role="FacturaCabecera" EntitySet="FacturaCabecera" />
+          </AssociationSet>
+          <AssociationSet Name="FK__FacturaDe__Factu__30F848ED" Association="Self.FK__FacturaDe__Factu__30F848ED">
+            <End Role="FacturaCabecera" EntitySet="FacturaCabecera" />
+            <End Role="FacturaDetalle" EntitySet="FacturaDetalle" />
+          </AssociationSet>
+          <AssociationSet Name="FK__FacturaDe__Produ__31EC6D26" Association="Self.FK__FacturaDe__Produ__31EC6D26">
+            <End Role="Productos" EntitySet="Productos" />
+            <End Role="FacturaDetalle" EntitySet="FacturaDetalle" />
+          </AssociationSet>
+          <FunctionImport Name="sp_EditarCliente">
+            <Parameter Name="ClienteId" Mode="In" Type="Int32" />
+            <Parameter Name="Nombre" Mode="In" Type="String" />
+            <Parameter Name="Direccion" Mode="In" Type="String" />
+            <Parameter Name="Telefono" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EditarFacturaCabecera">
+            <Parameter Name="FacturaId" Mode="In" Type="Int32" />
+            <Parameter Name="NumeroFactura" Mode="In" Type="String" />
+            <Parameter Name="ClienteId" Mode="In" Type="Int32" />
+            <Parameter Name="Total" Mode="In" Type="Decimal" />
+            <Parameter Name="IGV" Mode="In" Type="Decimal" />
+            <Parameter Name="Neto" Mode="In" Type="Decimal" />
+            <Parameter Name="Fecha" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EditarFacturaDetalle">
+            <Parameter Name="DetalleId" Mode="In" Type="Int32" />
+            <Parameter Name="Cantidad" Mode="In" Type="Int32" />
+            <Parameter Name="Subtotal" Mode="In" Type="Decimal" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EditarProducto">
+            <Parameter Name="ProductoId" Mode="In" Type="Int32" />
+            <Parameter Name="Nombre" Mode="In" Type="String" />
+            <Parameter Name="Precio" Mode="In" Type="Decimal" />
+            <Parameter Name="Stock" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EliminarCliente">
+          <Parameter Name="ClienteId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EliminarFactura">
+          <Parameter Name="FacturaId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EliminarFacturaDetalle">
+          <Parameter Name="DetalleId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_EliminarProducto">
+          <Parameter Name="ProductoId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_HabilitarCliente">
+          <Parameter Name="ClienteId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_HabilitarFactura">
+          <Parameter Name="FacturaId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_HabilitarProducto">
+          <Parameter Name="ProductoId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_ListarClientesActivos" ReturnType="Collection(FacturaDBModel.sp_ListarClientesActivos_Result)" />
+          <FunctionImport Name="sp_ListarFacturaDetalle" ReturnType="Collection(FacturaDBModel.sp_ListarFacturaDetalle_Result)">
+          <Parameter Name="FacturaId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_ListarFacturasActivas" ReturnType="Collection(FacturaDBModel.sp_ListarFacturasActivas_Result)" />
+          <FunctionImport Name="sp_ListarProductosActivos" ReturnType="Collection(FacturaDBModel.sp_ListarProductosActivos_Result)" />
+          <FunctionImport Name="sp_ListarTodasFacturas" ReturnType="Collection(FacturaDBModel.sp_ListarTodasFacturas_Result)" />
+          <FunctionImport Name="sp_ListarTodosClientes" ReturnType="Collection(FacturaDBModel.sp_ListarTodosClientes_Result)" />
+          <FunctionImport Name="sp_ListarTodosProductos" ReturnType="Collection(FacturaDBModel.sp_ListarTodosProductos_Result)" />
+          <FunctionImport Name="sp_RegistrarCliente">
+            <Parameter Name="Nombre" Mode="In" Type="String" />
+            <Parameter Name="Direccion" Mode="In" Type="String" />
+            <Parameter Name="Telefono" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="sp_RegistrarFacturaCabecera">
+            <Parameter Name="NumeroFactura" Mode="In" Type="String" />
+            <Parameter Name="ClienteId" Mode="In" Type="Int32" />
+            <Parameter Name="Total" Mode="In" Type="Decimal" />
+            <Parameter Name="IGV" Mode="In" Type="Decimal" />
+            <Parameter Name="Neto" Mode="In" Type="Decimal" />
+            <Parameter Name="Fecha" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="sp_RegistrarFacturaDetalle">
+            <Parameter Name="FacturaId" Mode="In" Type="Int32" />
+            <Parameter Name="ProductoId" Mode="In" Type="Int32" />
+            <Parameter Name="Cantidad" Mode="In" Type="Int32" />
+            <Parameter Name="Subtotal" Mode="In" Type="Decimal" />
+          </FunctionImport>
+          <FunctionImport Name="sp_RegistrarProducto">
+            <Parameter Name="Nombre" Mode="In" Type="String" />
+            <Parameter Name="Precio" Mode="In" Type="Decimal" />
+            <Parameter Name="Stock" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_BuscarClientePorId" ReturnType="Collection(FacturaDBModel.sp_BuscarClientePorId_Result)">
+            <Parameter Name="ClienteId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_BuscarFacturaCabeceraPorId" ReturnType="Collection(FacturaDBModel.sp_BuscarFacturaCabeceraPorId_Result)">
+            <Parameter Name="FacturaId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_BuscarFacturaDetallePorId" ReturnType="Collection(FacturaDBModel.sp_BuscarFacturaDetallePorId_Result)">
+            <Parameter Name="DetalleId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="sp_BuscarProductoPorId" ReturnType="Collection(FacturaDBModel.sp_BuscarProductoPorId_Result)">
+            <Parameter Name="ProductoId" Mode="In" Type="Int32" />
+          </FunctionImport>
+        </EntityContainer>
+        <ComplexType Name="sp_ListarClientesActivos_Result">
+          <Property Type="Int32" Name="ClienteId" Nullable="false" />
+          <Property Type="String" Name="Nombre" Nullable="false" MaxLength="100" />
+          <Property Type="String" Name="Direccion" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="Telefono" Nullable="true" MaxLength="15" />
+        </ComplexType>
+        <ComplexType Name="sp_ListarFacturaDetalle_Result">
+          <Property Type="Int32" Name="DetalleId" Nullable="false" />
+          <Property Type="Int32" Name="FacturaId" Nullable="true" />
+          <Property Type="Int32" Name="ProductoId" Nullable="true" />
+          <Property Type="Int32" Name="Cantidad" Nullable="false" />
+          <Property Type="Decimal" Name="Subtotal" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_ListarFacturasActivas_Result">
+          <Property Type="Int32" Name="FacturaId" Nullable="false" />
+          <Property Type="String" Name="NumeroFactura" Nullable="false" MaxLength="20" />
+          <Property Type="Int32" Name="ClienteId" Nullable="true" />
+          <Property Type="Decimal" Name="Total" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Decimal" Name="IGV" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Decimal" Name="Neto" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="DateTime" Name="Fecha" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="sp_ListarProductosActivos_Result">
+          <Property Type="Int32" Name="ProductoId" Nullable="false" />
+          <Property Type="String" Name="Nombre" Nullable="false" MaxLength="100" />
+          <Property Type="Decimal" Name="Precio" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Int32" Name="Stock" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_ListarTodasFacturas_Result">
+          <Property Type="Int32" Name="FacturaId" Nullable="false" />
+          <Property Type="String" Name="NumeroFactura" Nullable="false" MaxLength="20" />
+          <Property Type="Int32" Name="ClienteId" Nullable="true" />
+          <Property Type="Decimal" Name="Total" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Decimal" Name="IGV" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Decimal" Name="Neto" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="DateTime" Name="Fecha" Nullable="true" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_ListarTodosClientes_Result">
+          <Property Type="Int32" Name="ClienteId" Nullable="false" />
+          <Property Type="String" Name="Nombre" Nullable="false" MaxLength="100" />
+          <Property Type="String" Name="Direccion" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="Telefono" Nullable="true" MaxLength="15" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_ListarTodosProductos_Result">
+          <Property Type="Int32" Name="ProductoId" Nullable="false" />
+          <Property Type="String" Name="Nombre" Nullable="false" MaxLength="100" />
+          <Property Type="Decimal" Name="Precio" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Int32" Name="Stock" Nullable="false" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_BuscarClientePorId_Result">
+          <Property Type="Int32" Name="ClienteId" Nullable="false" />
+          <Property Type="String" Name="Nombre" Nullable="false" MaxLength="100" />
+          <Property Type="String" Name="Direccion" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="Telefono" Nullable="true" MaxLength="15" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_BuscarFacturaCabeceraPorId_Result">
+          <Property Type="Int32" Name="FacturaId" Nullable="false" />
+          <Property Type="String" Name="NumeroFactura" Nullable="false" MaxLength="20" />
+          <Property Type="Int32" Name="ClienteId" Nullable="true" />
+          <Property Type="DateTime" Name="Fecha" Nullable="true" />
+          <Property Type="Decimal" Name="Total" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Decimal" Name="IGV" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Decimal" Name="Neto" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_BuscarFacturaDetallePorId_Result">
+          <Property Type="Int32" Name="DetalleId" Nullable="false" />
+          <Property Type="Int32" Name="FacturaId" Nullable="true" />
+          <Property Type="Int32" Name="ProductoId" Nullable="true" />
+          <Property Type="Int32" Name="Cantidad" Nullable="false" />
+          <Property Type="Decimal" Name="Subtotal" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="sp_BuscarProductoPorId_Result">
+          <Property Type="Int32" Name="ProductoId" Nullable="false" />
+          <Property Type="String" Name="Nombre" Nullable="false" MaxLength="100" />
+          <Property Type="Decimal" Name="Precio" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Int32" Name="Stock" Nullable="false" />
+          <Property Type="Boolean" Name="Estado" Nullable="false" />
+        </ComplexType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="FacturaDBModelStoreContainer" CdmEntityContainer="FacturaDBEntities">
+          <EntitySetMapping Name="Clientes">
+            <EntityTypeMapping TypeName="FacturaDBModel.Clientes">
+              <MappingFragment StoreEntitySet="Clientes">
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Direccion" ColumnName="Direccion" />
+                <ScalarProperty Name="Telefono" ColumnName="Telefono" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="FacturaCabecera">
+            <EntityTypeMapping TypeName="FacturaDBModel.FacturaCabecera">
+              <MappingFragment StoreEntitySet="FacturaCabecera">
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="NumeroFactura" ColumnName="NumeroFactura" />
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="IGV" ColumnName="IGV" />
+                <ScalarProperty Name="Neto" ColumnName="Neto" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="FacturaDetalle">
+            <EntityTypeMapping TypeName="FacturaDBModel.FacturaDetalle">
+              <MappingFragment StoreEntitySet="FacturaDetalle">
+                <ScalarProperty Name="DetalleId" ColumnName="DetalleId" />
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Cantidad" ColumnName="Cantidad" />
+                <ScalarProperty Name="Subtotal" ColumnName="Subtotal" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Productos">
+            <EntityTypeMapping TypeName="FacturaDBModel.Productos">
+              <MappingFragment StoreEntitySet="Productos">
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Precio" ColumnName="Precio" />
+                <ScalarProperty Name="Stock" ColumnName="Stock" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="sp_EditarCliente" FunctionName="FacturaDBModel.Store.sp_EditarCliente" />
+          <FunctionImportMapping FunctionImportName="sp_EditarFacturaCabecera" FunctionName="FacturaDBModel.Store.sp_EditarFacturaCabecera" />
+          <FunctionImportMapping FunctionImportName="sp_EditarFacturaDetalle" FunctionName="FacturaDBModel.Store.sp_EditarFacturaDetalle" />
+          <FunctionImportMapping FunctionImportName="sp_EditarProducto" FunctionName="FacturaDBModel.Store.sp_EditarProducto" />
+          <FunctionImportMapping FunctionImportName="sp_EliminarCliente" FunctionName="FacturaDBModel.Store.sp_EliminarCliente" />
+          <FunctionImportMapping FunctionImportName="sp_EliminarFactura" FunctionName="FacturaDBModel.Store.sp_EliminarFactura" />
+          <FunctionImportMapping FunctionImportName="sp_EliminarFacturaDetalle" FunctionName="FacturaDBModel.Store.sp_EliminarFacturaDetalle" />
+          <FunctionImportMapping FunctionImportName="sp_EliminarProducto" FunctionName="FacturaDBModel.Store.sp_EliminarProducto" />
+          <FunctionImportMapping FunctionImportName="sp_HabilitarCliente" FunctionName="FacturaDBModel.Store.sp_HabilitarCliente" />
+          <FunctionImportMapping FunctionImportName="sp_HabilitarFactura" FunctionName="FacturaDBModel.Store.sp_HabilitarFactura" />
+          <FunctionImportMapping FunctionImportName="sp_HabilitarProducto" FunctionName="FacturaDBModel.Store.sp_HabilitarProducto" />
+          <FunctionImportMapping FunctionImportName="sp_ListarClientesActivos" FunctionName="FacturaDBModel.Store.sp_ListarClientesActivos">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarClientesActivos_Result">
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Direccion" ColumnName="Direccion" />
+                <ScalarProperty Name="Telefono" ColumnName="Telefono" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_ListarFacturaDetalle" FunctionName="FacturaDBModel.Store.sp_ListarFacturaDetalle">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarFacturaDetalle_Result">
+                <ScalarProperty Name="DetalleId" ColumnName="DetalleId" />
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Cantidad" ColumnName="Cantidad" />
+                <ScalarProperty Name="Subtotal" ColumnName="Subtotal" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_ListarFacturasActivas" FunctionName="FacturaDBModel.Store.sp_ListarFacturasActivas">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarFacturasActivas_Result">
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="NumeroFactura" ColumnName="NumeroFactura" />
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="IGV" ColumnName="IGV" />
+                <ScalarProperty Name="Neto" ColumnName="Neto" />
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_ListarProductosActivos" FunctionName="FacturaDBModel.Store.sp_ListarProductosActivos">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarProductosActivos_Result">
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Precio" ColumnName="Precio" />
+                <ScalarProperty Name="Stock" ColumnName="Stock" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_ListarTodasFacturas" FunctionName="FacturaDBModel.Store.sp_ListarTodasFacturas">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarTodasFacturas_Result">
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="NumeroFactura" ColumnName="NumeroFactura" />
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="IGV" ColumnName="IGV" />
+                <ScalarProperty Name="Neto" ColumnName="Neto" />
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_ListarTodosClientes" FunctionName="FacturaDBModel.Store.sp_ListarTodosClientes">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarTodosClientes_Result">
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Direccion" ColumnName="Direccion" />
+                <ScalarProperty Name="Telefono" ColumnName="Telefono" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_ListarTodosProductos" FunctionName="FacturaDBModel.Store.sp_ListarTodosProductos">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_ListarTodosProductos_Result">
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Precio" ColumnName="Precio" />
+                <ScalarProperty Name="Stock" ColumnName="Stock" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_RegistrarCliente" FunctionName="FacturaDBModel.Store.sp_RegistrarCliente" />
+          <FunctionImportMapping FunctionImportName="sp_RegistrarFacturaCabecera" FunctionName="FacturaDBModel.Store.sp_RegistrarFacturaCabecera" />
+          <FunctionImportMapping FunctionImportName="sp_RegistrarFacturaDetalle" FunctionName="FacturaDBModel.Store.sp_RegistrarFacturaDetalle" />
+          <FunctionImportMapping FunctionImportName="sp_RegistrarProducto" FunctionName="FacturaDBModel.Store.sp_RegistrarProducto" />
+          <FunctionImportMapping FunctionImportName="sp_BuscarClientePorId" FunctionName="FacturaDBModel.Store.sp_BuscarClientePorId">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_BuscarClientePorId_Result">
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Direccion" ColumnName="Direccion" />
+                <ScalarProperty Name="Telefono" ColumnName="Telefono" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_BuscarFacturaCabeceraPorId" FunctionName="FacturaDBModel.Store.sp_BuscarFacturaCabeceraPorId">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_BuscarFacturaCabeceraPorId_Result">
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="NumeroFactura" ColumnName="NumeroFactura" />
+                <ScalarProperty Name="ClienteId" ColumnName="ClienteId" />
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="IGV" ColumnName="IGV" />
+                <ScalarProperty Name="Neto" ColumnName="Neto" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_BuscarFacturaDetallePorId" FunctionName="FacturaDBModel.Store.sp_BuscarFacturaDetallePorId">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_BuscarFacturaDetallePorId_Result">
+                <ScalarProperty Name="DetalleId" ColumnName="DetalleId" />
+                <ScalarProperty Name="FacturaId" ColumnName="FacturaId" />
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Cantidad" ColumnName="Cantidad" />
+                <ScalarProperty Name="Subtotal" ColumnName="Subtotal" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="sp_BuscarProductoPorId" FunctionName="FacturaDBModel.Store.sp_BuscarProductoPorId">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="FacturaDBModel.sp_BuscarProductoPorId_Result">
+                <ScalarProperty Name="ProductoId" ColumnName="ProductoId" />
+                <ScalarProperty Name="Nombre" ColumnName="Nombre" />
+                <ScalarProperty Name="Precio" ColumnName="Precio" />
+                <ScalarProperty Name="Stock" ColumnName="Stock" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

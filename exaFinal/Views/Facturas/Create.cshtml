@@ -1,0 +1,219 @@
+﻿@model exaFinal.Models.FacturaViewModel
+
+@{
+    ViewBag.Title = "Nueva Factura";
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="container mt-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0"><i class="fas fa-file-invoice"></i> Nueva Factura</h2>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label><strong>Número de Factura:</strong></label>
+                            @Html.EditorFor(model => model.NumeroFactura, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label><strong>Fecha:</strong></label>
+                            <input type="text" class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy")" readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-secondary mb-3"><i class="fas fa-user"></i> Datos del Cliente</h4>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ClienteId, "Cliente")
+                            @Html.DropDownListFor(model => model.ClienteId, (SelectList)ViewBag.Clientes, "Seleccione un cliente", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Direccion)
+                            @Html.EditorFor(model => model.Direccion, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Telefono)
+                            @Html.EditorFor(model => model.Telefono, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-secondary mb-3"><i class="fas fa-box"></i> Detalle de Productos</h4>
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Producto</label>
+                            @Html.DropDownList("ProductoId", (SelectList)ViewBag.Productos, "Seleccione un producto", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>Precio</label>
+                            <input type="text" id="Precio" class="form-control text-end" readonly />
+
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <input type="text" id="Stock" class="form-control" readonly />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>Cantidad</label>
+                            <input type="number" id="Cantidad" class="form-control" min="1" />
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" id="btnAgregar" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+
+                <h4 class="text-secondary mb-3"><i class="fas fa-list"></i> Productos Agregados</h4>
+                <table id="detalles-table" class="table table-striped table-hover table-bordered">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h4 class="text-secondary mb-3"><i class="fas fa-calculator"></i> Totales</h4>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Neto, "Neto")
+                            <div class="input-group">
+                                <span class="input-group-text">S/</span>
+                                @Html.EditorFor(model => model.Neto, new { htmlAttributes = new { @class = "form-control text-end", @readonly = "readonly", type = "number", step = "0.01" } })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.IGV, "IGV")
+                            <div class="input-group">
+                                <span class="input-group-text">S/</span>
+                                @Html.EditorFor(model => model.IGV, new { htmlAttributes = new { @class = "form-control text-end", @readonly = "readonly" } })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Total, "Total")
+                            <div class="input-group">
+                                <span class="input-group-text">S/</span>
+                                @Html.EditorFor(model => model.Total, new { htmlAttributes = new { @class = "form-control text-end", @readonly = "readonly" } })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <button type="submit" value="Create" class="btn btn-success btn-lg">
+                    <i class="fas fa-save"></i> Grabar Factura
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<!-- Campos ocultos para los detalles -->
+<div id="detalles-hidden"></div>
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        $(document).ready(function () {
+            $('#ClienteId').change(function () {
+                var clienteId = $(this).val();
+                $.getJSON('@Url.Action("ObtenerDatosCliente")', { clienteId: clienteId }, function (data) {
+                    $('#Direccion').val(data.Direccion);
+                    $('#Telefono').val(data.Telefono);
+                });
+            });
+
+            $('#ProductoId').change(function () {
+                var productoId = $(this).val();
+                $.getJSON('@Url.Action("ObtenerDatosProducto")', { productoId: productoId }, function (data) {
+                    $('#Precio').val((data.Precio));
+                    $('#Stock').val(data.Stock);
+                });
+            });
+
+            $('#btnAgregar').click(function () {
+                var productoId = $('#ProductoId').val();
+                var productoNombre = $('#ProductoId option:selected').text();
+                var cantidad = $('#Cantidad').val();
+                var precio = parseFloat($('#Precio').val().replace(/S\/\s?/g, '').replace(',', ''));
+                var subtotal = cantidad * precio;
+
+                var row = '<tr>' +
+                    '<td>' + productoNombre + '</td>' +
+                    '<td>' + cantidad + '</td>' +
+                    '<td class="text-end">S/ ' + (precio) + '</td>' +
+                    '<td class="text-end">S/ ' + (subtotal) + '</td>' +
+                    '<input type="hidden" name="Detalles[].ProductoId" value="' + productoId + '" />' +
+                    '<input type="hidden" name="Detalles[].Cantidad" value="' + cantidad + '" />' +
+                    '<input type="hidden" name="Detalles[].Subtotal" value="' + subtotal.toFixed(2) + '" />' +
+                    '</tr>';
+
+                $('#detalles-table tbody').append(row);
+
+                calcularTotales();
+            });
+
+            function calcularTotales() {
+                var total = 0;
+                $('#detalles-table tbody tr').each(function () {
+                    total += parseFloat($(this).find('td:last').text().replace(/S\/\s?/g, '').replace(',', ''));
+                });
+
+                var igv = total * 0.18;
+                var neto = total - igv;
+
+                $('#Total').val(formatCurrency(total));
+                $('#IGV').val(formatCurrency(igv));
+                $('#Neto').val(formatCurrency(neto));
+            }
+
+            function formatCurrency(value) {
+                return value.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        });
+    </script>
+}

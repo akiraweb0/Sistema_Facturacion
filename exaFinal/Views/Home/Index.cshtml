@@ -1,0 +1,28 @@
+﻿@{
+    ViewBag.Title = "Sistema de Facturación";
+}
+
+<main>
+    <section class="row" aria-labelledby="mainTitle">
+        <h1 id="mainTitle">Sistema de Facturación</h1>
+        <p class="lead">Bienvenido al sistema de gestión de facturas, clientes y productos.</p>
+    </section>
+
+    <div class="row mt-4">
+        <section class="col-md-4" aria-labelledby="clientesTitle">
+            <h2 id="clientesTitle">Clientes</h2>
+            <p>Gestione la información de sus clientes. Añada nuevos clientes, edite sus datos y vea un listado completo.</p>
+            <p><a class="btn btn-primary" href="@Url.Action("Index", "Clientes")">Gestionar Clientes &raquo;</a></p>
+        </section>
+        <section class="col-md-4" aria-labelledby="productosTitle">
+            <h2 id="productosTitle">Productos</h2>
+            <p>Administre su catálogo de productos. Añada nuevos productos, actualice precios y gestione el inventario.</p>
+            <p><a class="btn btn-primary" href="@Url.Action("Index", "Productos")">Gestionar Productos &raquo;</a></p>
+        </section>
+        <section class="col-md-4" aria-labelledby="facturasTitle">
+            <h2 id="facturasTitle">Facturas</h2>
+            <p>Cree y gestione facturas. Genere nuevas facturas, vea el historial y acceda a los detalles de cada una.</p>
+            <p><a class="btn btn-primary" href="@Url.Action("Index", "Facturas")">Gestionar Facturas &raquo;</a></p>
+        </section>
+    </div>
+</main>
